@@ -1,20 +1,67 @@
 # Intelligent Battery Management System (BMS) with Edge AI
 
-An advanced, AI-driven Battery Management System (BMS) built on the ESP32 platform. This system utilizes a trained TensorFlow Lite (TinyML) model to predict the State of Charge (SOC), State of Health (SOH), and Remaining Useful Life (RUL) of a 3S Li-ion battery pack. It features real-time cloud monitoring (Firebase), local SD card logging, thermal management, and robust fault protection.
+![BMS Intelligent System](bms%20img.jpg)
 
-## Features
-- **Edge AI Analytics:** On-device TensorFlow Lite model for accurate battery state prediction.
-- **Advanced Coulomb Counting:** Dynamic tracking combined with AI for high-accuracy SOC.
-- **IoT & Cloud:** Real-time synchronization with Firebase Realtime Database.
-- **Local Datalogging:** Saves state-specific CSV files (CHARGE, DISCHARGE, IDLE) to a MicroSD card.
-- **Thermal Management:** Auto-trigger cooling fan via relays if temperature exceeds safe limits.
-- **Smart Protections:** Over-voltage, under-voltage, and over-temperature cutoffs.
+An advanced, AI-driven Battery Management System (BMS) built on the ESP32 platform. This system doesn't just monitor your battery; it utilizes a trained **TensorFlow Lite (TinyML)** model directly on the microcontroller to predict crucial battery parameters in real-time:
+- **SOC (State of Charge):** Highly accurate dynamic battery percentage using adaptive Coulomb Counting merged with AI.
+- **SOH (State of Health):** Tracks battery degradation and internal resistance changes over time.
+- **RUL (Remaining Useful Life):** Estimates exactly how many charge cycles the battery pack has left before it needs replacement.
+
+It features real-time cloud monitoring via **Firebase**, offline datalogging via **MicroSD**, intelligent thermal management, and robust hardware fault protections (Over/Under-voltage & Over-temperature).
 
 ---
 
-## Hardware Architecture & Wiring
+## 🌟 Key Features
+- **Edge AI Analytics:** Runs a neural network locally (No constant internet required for predictions).
+- **Advanced Coulomb Counting:** Adapts filter speeds automatically for sudden load changes.
+- **IoT & Cloud Sync:** Live telemetry to Firebase Realtime Database.
+- **Local SD Datalogging:** Saves organized, state-specific CSV files (`CHARGE`, `DISCHARGE`, `IDLE`).
+- **Thermal Management:** Auto-triggers a cooling fan when temperatures exceed 32°C.
+- **Hardware Protections:** Immediately cuts off charge/discharge relays if faults are detected.
 
-To ensure clean signal processing and avoid electrical noise, follow the wiring architecture below carefully. 
+---
+
+## 🛠️ Step-by-Step Assembly Guide
+
+Building this BMS requires careful attention to sensor calibration and ground separation to prevent noisy readings from throwing off the AI model.
+
+### Step 1: Base Setup & Power Distribution
+1. Ensure your ESP32 has a stable **5V power supply**. Avoid powering sensors from the ESP32's internal 3V3 regulator if possible; use a dedicated step-down converter.
+2. Establish a **Common Ground (GND)** for all sensors, the battery negative, and the ESP32.
+
+### Step 2: Sensor Wiring (The Brains)
+1. **Voltage Dividers:** Connect the 3S battery cells.
+   - Cell 1 (4.2V) to a voltage divider → `GPIO32`
+   - Cell 2 (8.4V) to a voltage divider → `GPIO33`
+   - Cell 3 (12.6V) to a voltage divider → `GPIO35`
+2. **Current Sensor (30A):** Place the current sensor in series with the main battery line. Connect its Analog Out to `GPIO34`.
+3. **Temperature Sensors (DS18B20):** Tape the 3 thermal probes to different cells on your battery pack. Wire their Data pin to `GPIO4` and add a **4.7kΩ pull-up resistor** between the Data and 3.3V line.
+
+### Step 3: Peripherals (Data Logging & Display)
+1. **LCD Display (20x4 I2C):** Connect SDA to `GPIO21` and SCL to `GPIO22`.
+2. **RTC Module (DS3231):** Connect to the exact same I2C lines (`GPIO21` & `GPIO22`) to provide accurate timestamps for the SD Card and Firebase.
+3. **MicroSD Card Module:** Use the ESP32's default VSPI pins:
+   - MOSI → `GPIO23`
+   - MISO → `GPIO19`
+   - SCK → `GPIO18`
+   - CS → `GPIO5`
+
+### Step 4: Actuators & Relays (Power Control)
+1. Connect the **Charge Relay** to `GPIO26`.
+2. Connect the **Discharge/Load Relay** to `GPIO25`.
+3. Connect the **Cooling Fan Relay** to `GPIO14`.
+*(Note: These are programmed as Active LOW, meaning they are normally closed/operating when LOW, and trigger HIGH to cut off power in case of a fault).*
+
+### Step 5: Software Flashing & Calibration
+1. Flash the ESP32 with the provided PlatformIO code. Ensure `best_battery_model.tflite` is compiled into `model.h`.
+2. **Crucial Calibration Step:** When turning the system on for the very first time, make sure **NO LOAD** and **NO CHARGER** are connected.
+3. Open the Serial Monitor and type `CAL` to run the zero-point current calibration. This prevents the Coulomb counter from drifting while idle.
+
+---
+
+## 📐 Hardware Architecture Flowcharts
+
+To ensure clean signal processing, refer to the wiring zones below.
 
 ### Zone 1 — Sensing & Inputs (Battery → ESP32)
 
@@ -118,17 +165,3 @@ flowchart LR
     linkStyle 4 stroke:#e60000,stroke-width:3px
     linkStyle 5 stroke:#e60000,stroke-width:3px
 ```
-
----
-
-## Software & Dependencies
-
-The project relies on the following major libraries:
-- `OneWire` & `DallasTemperature` (Thermal monitoring)
-- `RTClib` (Timestamps for data logging)
-- `LiquidCrystal_I2C` (User Interface)
-- `SD` (CSV Logging)
-- `FirebaseESP32` (Cloud sync)
-- `EloquentTinyML` (Edge AI Inference)
-
-*Be sure to place `best_battery_model.tflite` inside your project directory to build the `model.h` tensor arena.*
