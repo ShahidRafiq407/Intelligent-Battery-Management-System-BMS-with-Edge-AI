@@ -165,3 +165,5 @@ flowchart LR
     linkStyle 4 stroke:#e60000,stroke-width:3px
     linkStyle 5 stroke:#e60000,stroke-width:3px
 ```
+
+[Project overview, pin assignments and setup notes](docs/project-overview.md)
