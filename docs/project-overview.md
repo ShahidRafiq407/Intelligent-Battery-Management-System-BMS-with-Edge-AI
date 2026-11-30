@@ -21,6 +21,18 @@ flowchart TD
 - The firmware runs a compact model for battery-state estimates and logs electrical readings.
 - The same firmware handles relay cutoff and the local status display.
 
+## Components
+
+| Component | Use | Verified model or detail |
+| --- | --- | --- |
+| ESP32 Dev Module | Reads sensors and runs inference | EloquentTinyML / TensorFlow Lite model integration |
+| Voltage measurement channels | Acquire conditioned battery voltage signals | Three analog input channels |
+| Current measurement channel | Acquires the conditioned current signal | Dedicated analog input |
+| OneWire temperature sensor | Reports pack temperature | DallasTemperature library |
+| DS3231 RTC and SD module | Supply timestamps and local data storage | RTC plus SPI-connected SD interface |
+| I2C character LCD | Displays readings and state estimates | 20 by 4, address 0x27 |
+| Relay and fan interfaces | Represent the charge, discharge, and fan commands | Three logic outputs in the controller |
+
 ## Pin assignments
 
 | Board | Signal | Pin | Notes |
@@ -42,3 +54,18 @@ flowchart TD
 ## Configuration notes
 
 - Pin source: src/main.cpp, SHA-256 prefix 0879f9884731. LCD and SD bus defaults are omitted because this revision specifies only the LCD I2C address and SD chip-select GPIO.
+
+## Release notes
+
+- The public bench firmware keeps the trained model and logs load requests. Wi-Fi and Firebase default to offline. Install local test values for WIFI_SSID, WIFI_PASSWORD, FIREBASE_HOST and FIREBASE_AUTH before enabling PORTFOLIO_ENABLE_NETWORK in an isolated test environment.
+
+## Source files
+
+- [source/firmware/bench/platformio.ini](../source/firmware/bench/platformio.ini)
+- [source/firmware/bench/src/main.cpp](../source/firmware/bench/src/main.cpp)
+- [source/firmware/bench/src/model.h](../source/firmware/bench/src/model.h)
+
+## Project images
+
+![Battery monitoring prototype with its relay modules, display and acquisition electronics.](../assets/images/battery-monitor-prototype.webp)
+*Battery monitoring prototype with its relay modules, display and acquisition electronics.*
