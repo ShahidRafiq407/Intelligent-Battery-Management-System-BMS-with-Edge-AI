@@ -2,7 +2,7 @@
 
 ![BMS Intelligent System](bms%20img.jpg)
 
-**Full build guide:** wiring, parts list, firmware notes and bench photos are in the [complete Intelligent Battery Management System (BMS) with Edge AI guide on SMB Robotics](https://smbrobotic.com/robotics-build-guides/edge-ai-battery-management-prototype/).
+**Full build guide:** wiring, parts list, firmware notes and bench photos are in the [complete Intelligent Battery Management System (BMS) with Edge AI guide on SMB Robotics](https://smbrobotic.com/robotics-build-guides/esp32-bms/).
 
 An advanced, AI-driven Battery Management System (BMS) built on the ESP32 platform. This system doesn't just monitor your battery; it utilizes a trained **TensorFlow Lite (TinyML)** model directly on the microcontroller to predict crucial battery parameters in real-time:
 - **SOC (State of Charge):** Highly accurate dynamic battery percentage using adaptive Coulomb Counting merged with AI.
